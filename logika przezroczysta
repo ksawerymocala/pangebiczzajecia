@@ -1,0 +1,136 @@
+package com.example.krzysztof;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.RadioGroup;
+import android.widget.SeekBar;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.ColorUtils;
+
+public class MainActivity extends AppCompatActivity {
+
+    // Kolory bazowe dla Zadania 1 i Zadania 3
+    private static final int KOLOR_TEKSTU_ZADANIE_1 = Color.parseColor("#000000");
+    private static final int KOLOR_TLA_ZADANIE_3 = Color.parseColor("#3F51B5");
+    private static final int KOLOR_TEKSTU_ZADANIE_3 = Color.parseColor("#FFFFFF");
+
+    // Pola dla Zadania 1
+    private TextView napisZadanieJeden;
+    private TextView procentyZadanieJeden;
+    private SeekBar suwakZadanieJeden;
+
+    // Pola dla Zadania 2
+    private View kwadratZadanieDwa;
+    private TextView procentyZadanieDwa;
+    private Button przyciskMinusZadanieDwa;
+    private Button przyciskPlusZadanieDwa;
+    private int procentZadanieDwa = 100;
+
+    // Pola dla Zadania 3
+    private LinearLayout panelZadanieTrzy;
+    private TextView tekstPanelZadanieTrzy;
+    private RadioGroup grupaZadanieTrzy;
+    private SeekBar suwakZadanieTrzy;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        // ============================================================
+        // ZADANIE 1: Przezroczysty napis
+        // ============================================================
+        napisZadanieJeden = findViewById(R.id.napis_zadanie_jeden);
+        procentyZadanieJeden = findViewById(R.id.procenty_zadanie_jeden);
+        suwakZadanieJeden = findViewById(R.id.suwak_zadanie_jeden);
+
+        suwakZadanieJeden.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                int alfa = Color.alpha(KOLOR_TEKSTU_ZADANIE_1) * progress / 100;
+                napisZadanieJeden.setTextColor(ColorUtils.setAlphaComponent(KOLOR_TEKSTU_ZADANIE_1, alfa));
+                procentyZadanieJeden.setText(progress + "%");
+            }
+
+            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+
+        // Pytanie kontrolne (Zadanie 1): co się stanie z tłem napisu przy 0%?
+        // Tło napisu pozostanie w 100% kryjące, bo zmieniamy tylko kolor samego tekstu, a nie tło.
+
+        // ============================================================
+        // ZADANIE 2: Przyciski +10% / -10%
+        // ============================================================
+        kwadratZadanieDwa = findViewById(R.id.kwadrat_zadanie_dwa);
+        procentyZadanieDwa = findViewById(R.id.procenty_zadanie_dwa);
+        przyciskMinusZadanieDwa = findViewById(R.id.przycisk_minus_zadanie_dwa);
+        przyciskPlusZadanieDwa = findViewById(R.id.przycisk_plus_zadanie_dwa);
+
+        przyciskMinusZadanieDwa.setOnClickListener(v -> {
+            procentZadanieDwa = Math.max(0, procentZadanieDwa - 10);
+            odswiezZadanieDwa();
+        });
+
+        przyciskPlusZadanieDwa.setOnClickListener(v -> {
+            procentZadanieDwa = Math.min(100, procentZadanieDwa + 10);
+            odswiezZadanieDwa();
+        });
+
+        // ============================================================
+        // ZADANIE 3: Porównanie trzech sposobów
+        // ============================================================
+        panelZadanieTrzy = findViewById(R.id.panel_zadanie_trzy);
+        tekstPanelZadanieTrzy = findViewById(R.id.tekst_panel_zadanie_trzy);
+        grupaZadanieTrzy = findViewById(R.id.grupa_zadanie_trzy);
+        suwakZadanieTrzy = findViewById(R.id.suwak_zadanie_trzy);
+
+        grupaZadanieTrzy.setOnCheckedChangeListener((group, checkedId) -> {
+            przywrocPelneKrycieZadanieTrzy();
+            suwakZadanieTrzy.setProgress(100);
+        });
+
+        suwakZadanieTrzy.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                int wybranaOpcja = grupaZadanieTrzy.getCheckedRadioButtonId();
+
+                if (wybranaOpcja == R.id.opcja_tylko_tlo_zadanie_trzy) {
+                    int alfa = Color.alpha(KOLOR_TLA_ZADANIE_3) * progress / 100;
+                    panelZadanieTrzy.setBackgroundColor(ColorUtils.setAlphaComponent(KOLOR_TLA_ZADANIE_3, alfa));
+                } else if (wybranaOpcja == R.id.opcja_tylko_tekst_zadanie_trzy) {
+                    int alfa = Color.alpha(KOLOR_TEKSTU_ZADANIE_3) * progress / 100;
+                    tekstPanelZadanieTrzy.setTextColor(ColorUtils.setAlphaComponent(KOLOR_TEKSTU_ZADANIE_3, alfa));
+                } else if (wybranaOpcja == R.id.opcja_caly_panel_zadanie_trzy) {
+                    panelZadanieTrzy.setAlpha(progress / 100.0f);
+                }
+            }
+
+            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+
+        // Zadanie opisowe (Zadanie 3): czym różni się "tylko tło" od "cały panel"?
+        // "tylko tło" zmienia przezroczystość samego koloru tła panelu, więc tekst i przycisk w środku
+        // zostają w pełni widoczne. "cały panel" zmienia przezroczystość całego widoku naraz
+        // (tło oraz elementy w środku stają się przezroczyste razem).
+    }
+
+    // Pomocnicza metoda do Zadania 2
+    private void odswiezZadanieDwa() {
+        kwadratZadanieDwa.setAlpha(procentZadanieDwa / 100.0f);
+        procentyZadanieDwa.setText(procentZadanieDwa + "%");
+    }
+
+    // Pomocnicza metoda do Zadania 3
+    private void przywrocPelneKrycieZadanieTrzy() {
+        panelZadanieTrzy.setAlpha(1.0f);
+        panelZadanieTrzy.setBackgroundColor(KOLOR_TLA_ZADANIE_3);
+        tekstPanelZadanieTrzy.setTextColor(KOLOR_TEKSTU_ZADANIE_3);
+    }
+}
