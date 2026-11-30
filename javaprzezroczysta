@@ -1,0 +1,162 @@
+package com.ksawery.myapplication;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.RadioGroup;
+import android.widget.SeekBar;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.ColorUtils;
+
+public class MainActivity extends AppCompatActivity {
+
+    // ZADANIE 1: PRZEZROCZYSTY NAPIS (zmienia się tylko kolor tekstu, tło zostaje kryjące)
+    // przy 0% znika sam tekst, a tło TextView nadal jest w pełni kryjące.
+    private static final int Z1_BASE_TEXT_COLOR = Color.parseColor("#FFFFFF");
+    private TextView z1TvNapis;
+    private SeekBar z1SeekBar;
+    private TextView z1TvProcent;
+
+    // ZADANIE 2: PRZYCISKI +10% / -10% (setAlpha(float) w zakresie 0.0f - 1.0f)
+    private View z2Kwadrat;
+    private TextView z2TvWartosc;
+    private Button z2BtnMinus;
+    private Button z2BtnPlus;
+    private int z2Percent = 100;
+
+    // ZADANIE 3: PORÓWNANIE TRZECH SPOSOBÓW (tylko tło / tylko tekst / cały panel)
+    // Komentarz opisowy:
+    // "tylko tło" zmienia kanał alfa wyłącznie koloru tła panelu (setBackgroundColor + setAlphaComponent),
+    // więc napis i przycisk w środku zostają w pełni wyraźne.
+    // cały panel używa panel.setAlpha() zmniejsza krycie całego widoku wraz z jego dziećmi
+    // (blaknie nie tylko tło, ale też tekst i przycisk w środku).
+    private static final int Z3_BASE_BG_COLOR = Color.parseColor("#3F51B5");
+    private static final int Z3_BASE_TEXT_COLOR = Color.parseColor("#FFFFFF");
+    private LinearLayout z3Panel;
+    private TextView z3TvTekstPanelu;
+    private Button z3BtnWPanelu;
+    private RadioGroup z3RadioGroup;
+    private SeekBar z3SeekBar;
+    private TextView z3TvProcent;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        initZadanie1();
+        initZadanie2();
+        initZadanie3();
+    }
+
+
+    // LOGIKA ZAD 1
+
+    private void initZadanie1() {
+        z1TvNapis = findViewById(R.id.z1_tvNapis);
+        z1SeekBar = findViewById(R.id.z1_seekBar);
+        z1TvProcent = findViewById(R.id.z1_tvProcent);
+
+        z1SeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                int alpha = 255 * progress / 100;
+                z1TvNapis.setTextColor(ColorUtils.setAlphaComponent(Z1_BASE_TEXT_COLOR, alpha));
+                z1TvProcent.setText("Krycie tekstu: " + progress + "%");
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) { }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+    }
+
+    // LOGIKA ZAD 2
+    private void initZadanie2() {
+        z2Kwadrat = findViewById(R.id.z2_kwadrat);
+        z2TvWartosc = findViewById(R.id.z2_tvWartosc);
+        z2BtnMinus = findViewById(R.id.z2_btnMinus);
+        z2BtnPlus = findViewById(R.id.z2_btnPlus);
+
+        z2UpdateView();
+
+        z2BtnMinus.setOnClickListener(v -> {
+            z2Percent = Math.max(0, z2Percent - 10);
+            z2UpdateView();
+        });
+
+        z2BtnPlus.setOnClickListener(v -> {
+            z2Percent = Math.min(100, z2Percent + 10);
+            z2UpdateView();
+        });
+    }
+
+    private void z2UpdateView() {
+        z2Kwadrat.setAlpha(z2Percent / 100f);
+        z2TvWartosc.setText(z2Percent + "%");
+        z2BtnMinus.setEnabled(z2Percent > 0);
+        z2BtnPlus.setEnabled(z2Percent < 100);
+    }
+
+    // LOGIKA ZAD 3
+    private void initZadanie3() {
+        z3Panel = findViewById(R.id.z3_panel);
+        z3TvTekstPanelu = findViewById(R.id.z3_tvTekstPanelu);
+        z3BtnWPanelu = findViewById(R.id.z3_btnWPanelu);
+        z3RadioGroup = findViewById(R.id.z3_radioGroup);
+        z3SeekBar = findViewById(R.id.z3_seekBar);
+        z3TvProcent = findViewById(R.id.z3_tvProcent);
+
+        z3RadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            z3ResetAllToOpaque();
+            z3ApplyTransparency(z3SeekBar.getProgress());
+        });
+
+        z3SeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                z3ApplyTransparency(progress);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) { }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+    }
+
+    private void z3ResetAllToOpaque() {
+        z3Panel.setBackgroundColor(Z3_BASE_BG_COLOR);
+        z3TvTekstPanelu.setTextColor(Z3_BASE_TEXT_COLOR);
+        z3Panel.setAlpha(1.0f);
+    }
+
+    private void z3ApplyTransparency(int percent) {
+        z3TvProcent.setText("Wartość: " + percent + "%");
+
+        int alpha255 = 255 * percent / 100;
+        float alphaFloat = percent / 100f;
+        int checkedId = z3RadioGroup.getCheckedRadioButtonId();
+
+        if (checkedId == R.id.z3_rbTylkoTlo) {
+            z3Panel.setAlpha(1.0f);
+            z3TvTekstPanelu.setTextColor(Z3_BASE_TEXT_COLOR);
+            z3Panel.setBackgroundColor(ColorUtils.setAlphaComponent(Z3_BASE_BG_COLOR, alpha255));
+        } else if (checkedId == R.id.z3_rbTylkoTekst) {
+            z3Panel.setAlpha(1.0f);
+            z3Panel.setBackgroundColor(Z3_BASE_BG_COLOR);
+            z3TvTekstPanelu.setTextColor(ColorUtils.setAlphaComponent(Z3_BASE_TEXT_COLOR, alpha255));
+        } else if (checkedId == R.id.z3_rbCalPanel) {
+            z3Panel.setBackgroundColor(Z3_BASE_BG_COLOR);
+            z3TvTekstPanelu.setTextColor(Z3_BASE_TEXT_COLOR);
+            z3Panel.setAlpha(alphaFloat);
+        }
+    }
+}
