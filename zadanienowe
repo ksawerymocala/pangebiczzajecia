@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:id="@+id/glownyKontener"
+    android:orientation="vertical"
+    android:layout_margin="20dp">
+
+    <TextView
+        android:id="@+id/etykietaNaglowek"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ukladanie liczb"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:gravity="center" />
+
+    <TextView
+        android:id="@+id/etykietaOpis"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Wpisz 10 liczb calkowitych:"
+        android:textSize="20sp"
+        android:layout_marginTop="20dp" />
+
+    <EditText
+        android:id="@+id/poleWpisuLiczb"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Np. 1 2 3 4 5 6 7 8 9 10"
+        android:inputType="textMultiLine" />
+
+    <Button
+        android:id="@+id/przyciskUporzadkuj"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Uporzadkuj" />
+
+    <Button
+        android:id="@+id/przyciskResetuj"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Resetuj" />
+
+    <TextView
+        android:id="@+id/etykietaRezultat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:layout_marginTop="20dp" />
+
+    <TextView
+        android:id="@+id/etykietaKomunikatBledu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#FF0000"
+        android:textSize="20sp" />
+
+</LinearLayout>
+
+
+
+
+
+package com.example.ksawery;
+
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText editTextLiczby;
+    Button buttonSortuj;
+    Button buttonWyczysc;
+    TextView textViewWynik;
+    TextView textViewBlad;
+
+    int[] liczby = new int[10];
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_main);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.glownyKontener), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
+        editTextLiczby = findViewById(R.id.poleWpisuLiczb);
+        buttonSortuj = findViewById(R.id.przyciskUporzadkuj);
+        buttonWyczysc = findViewById(R.id.przyciskResetuj);
+        textViewWynik = findViewById(R.id.etykietaRezultat);
+        textViewBlad = findViewById(R.id.etykietaKomunikatBledu);
+
+        buttonSortuj.setOnClickListener(v -> {
+
+            String tekst = editTextLiczby.getText().toString().trim();
+
+            if(tekst.isEmpty()) {
+                textViewBlad.setText("Wpisz liczby!");
+                return;
+            }
+
+            String[] elementy = tekst.split("[, ]+");
+
+            if(elementy.length != 10) {
+                textViewBlad.setText("Wpisz dokladnie 10 liczb!");
+                return;
+            }
+
+            try {
+                for (int i = 0; i < 10; i++) {
+                    liczby[i] = Integer.parseInt(elementy[i]);
+                }
+            } catch (NumberFormatException e) {
+                textViewBlad.setText("Podaj poprawne liczby calkowite!");
+                return;
+            }
+
+            sortuj();
+            String wynik = "";
+
+            for (int i = 0; i < 10; i++) {
+                wynik += liczby[i] + " ";
+            }
+
+            textViewWynik.setText("Rezultat: " + wynik);
+            textViewBlad.setText("");
+        });
+
+        buttonWyczysc.setOnClickListener(v -> {
+            editTextLiczby.setText("");
+            textViewWynik.setText("");
+            textViewBlad.setText("");
+        });
+    }
+
+    public void sortuj() {
+        for (int i = 0; i < 9; i++) {
+            for (int j = 0; j < 9 - i; j++) {
+                if(liczby[j] < liczby[j+1]) {
+                    int pomocnicza = liczby[j];
+                    liczby[j] = liczby[j+1];
+                    liczby[j+1] = pomocnicza;
+                }
+            }
+        }
+    }
+}
