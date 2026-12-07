@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:id="@+id/panelGlowny"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="64dp"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- ZAD 1 -->
+
+        <TextView
+            android:id="@+id/tvProcent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAlignment="center"
+            android:text="100%"
+            android:background="#000000"
+            android:textColor="#FFFFFF"
+            android:textSize="32sp" />
+
+        <SeekBar
+            android:id="@+id/seekAlpha"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="100" />
+
+        <!-- ZAD 2 -->
+
+        <View
+            android:id="@+id/kwadrat"
+            android:layout_width="match_parent"
+            android:layout_height="100px"
+            android:background="#F44336" />
+
+        <Button
+            android:id="@+id/btnPlus10"
+            android:text="+10"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <Button
+            android:id="@+id/btnMinus10"
+            android:text="-10"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <!-- ZAD 3 -->
+
+        <LinearLayout
+            android:id="@+id/panel2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:background="#FF121212">
+
+            <TextView
+                android:id="@+id/tvPanelTekst"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Przykładowy tekst panelu"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:textAlignment="center" />
+
+            <Button
+                android:id="@+id/btnPanelAkcja"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Przycisk w panelu" />
+
+        </LinearLayout>
+
+        <RadioGroup
+            android:id="@+id/radioGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/rbTylkoTlo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Tylko tło" />
+
+            <RadioButton
+                android:id="@+id/rbTylkoTekst"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tylko tekst" />
+
+            <RadioButton
+                android:id="@+id/rbCalosc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Cały panel" />
+
+        </RadioGroup>
+
+        <SeekBar
+            android:id="@+id/seekPanelAlpha"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="100" />
+
+    </LinearLayout>
+</FrameLayout>
+
+
+
+
+
+
+
+package com.ksawery.myapplication;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;               // typ naszego panelu
+import android.widget.RadioGroup;                 // grupa przycisków radiowych
+import android.widget.SeekBar;                    // suwak
+import android.widget.TextView;                   // napis
+
+import androidx.appcompat.app.AppCompatActivity;  // bazowa klasa ekranu (zgodna ze starszymi Androidami)
+import androidx.core.graphics.ColorUtils;
+
+public class MainActivity extends AppCompatActivity {
+    private static final int BASE_COLOR = Color.parseColor("#FFFFFF");
+    private static final int KWADRAT_BASE_COLOR = Color.parseColor("#F44336");
+    private static final int PANEL_BASE_COLOR = Color.parseColor("#FF121212");
+
+    // Tło napisu pozostanie w 100% kryjące (nie zmieni przezroczystości), ponieważ
+    // zmieniamy wyłącznie kolor tekstu przez setTextColor(...) z setAlphaComponent(...),
+    // a nie tło widoku (setBackgroundColor) ani przezroczystość całego TextView (setAlpha).
+
+    private TextView tvProcent;
+    private SeekBar seekAlpha;
+    private View kwadrat;
+    private Button dodaj10;
+    private Button odejmij10;
+    private int kwadratAlpha = 255;
+    private LinearLayout panel2;
+    private TextView tvPanelTekst;
+    private RadioGroup radioGroup;
+    private SeekBar seekPanelAlpha;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        tvProcent = findViewById(R.id.tvProcent);
+        seekAlpha = findViewById(R.id.seekAlpha);
+        kwadrat = findViewById(R.id.kwadrat);
+        dodaj10 = findViewById(R.id.btnPlus10);
+        odejmij10 = findViewById(R.id.btnMinus10);
+
+        kwadrat.setBackgroundColor(ColorUtils.setAlphaComponent(KWADRAT_BASE_COLOR, kwadratAlpha));
+
+        seekAlpha.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser) {
+                    applyAlpha(progress);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) { }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+
+        dodaj10.setOnClickListener(v -> {
+            kwadratAlpha = Math.min(255, kwadratAlpha + 10);
+            kwadrat.setBackgroundColor(ColorUtils.setAlphaComponent(KWADRAT_BASE_COLOR, kwadratAlpha));
+        });
+
+        odejmij10.setOnClickListener(v -> {
+            kwadratAlpha = Math.max(0, kwadratAlpha - 10);
+            kwadrat.setBackgroundColor(ColorUtils.setAlphaComponent(KWADRAT_BASE_COLOR, kwadratAlpha));
+        });
+
+        panel2 = findViewById(R.id.panel2);
+        tvPanelTekst = findViewById(R.id.tvPanelTekst);
+        radioGroup = findViewById(R.id.radioGroup);
+        seekPanelAlpha = findViewById(R.id.seekPanelAlpha);
+
+        radioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            applyPanelAlpha(seekPanelAlpha.getProgress());
+        });
+
+        seekPanelAlpha.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser) {
+                    applyPanelAlpha(progress);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) { }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+
+        applyPanelAlpha(100);
+    }
+
+    private void applyAlpha(int percent) {
+        int alpha = Color.alpha(BASE_COLOR) * percent / 100;
+        tvProcent.setTextColor(ColorUtils.setAlphaComponent(BASE_COLOR, alpha));
+        tvProcent.setText(percent + "%");
+    }
+
+    private void applyPanelAlpha(int percent) {
+        int alpha = Color.alpha(PANEL_BASE_COLOR) * percent / 100;
+
+        panel2.setAlpha(1f);
+        panel2.setBackgroundColor(PANEL_BASE_COLOR);
+        tvPanelTekst.setTextColor(Color.WHITE);
+
+        if (radioGroup.getCheckedRadioButtonId() == R.id.rbTylkoTlo) {
+            panel2.setBackgroundColor(ColorUtils.setAlphaComponent(PANEL_BASE_COLOR, alpha));
+        } else if (radioGroup.getCheckedRadioButtonId() == R.id.rbTylkoTekst) {
+            tvPanelTekst.setTextColor(ColorUtils.setAlphaComponent(Color.WHITE, alpha));
+        } else if (radioGroup.getCheckedRadioButtonId() == R.id.rbCalosc) {
+            panel2.setAlpha(percent / 100f);
+        }
+    }
+}
